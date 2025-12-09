@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Провера знања - Рендгенско зрачење</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 30px 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: clamp(1.5em, 5vw, 2em);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: clamp(0.9em, 3vw, 1.1em);
+            padding: 0 10px;
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            border-radius: 50px;
+            height: 40px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .outcome-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .outcome-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .outcome-item.known {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .outcome-item.unknown {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .outcome-text {
+            font-size: clamp(0.95em, 2.5vw, 1.05em);
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: clamp(0.85em, 2.5vw, 1em);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 44px;
+        }
+
+        .btn-know {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-know:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .btn-dontknow {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-dontknow:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 15px 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Провера знања</h1>
+        <p class="subtitle">Рендгенско зрачење - Очекивани исходи</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+
+        <div id="outcomes"></div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="knownCount">0</div>
+                <div class="stat-label">Знам ✓</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="unknownCount">0</div>
+                <div class="stat-label">Не знам ✗</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">9</div>
+                <div class="stat-label">Укупно</div>
+            </div>
+        </div>
+
+        <button class="reset-btn" onclick="resetAll()">🔄 Ресетуј све</button>
+    </div>
+
+    <script>
+        const outcomes = [
+            "Објасни како настаје рендгенско зрачење у рендгенској цеви.",
+            "Разликује закочно и карактеристично рендгенско зрачење.",
+            "Примени стечено знање у решавању задатака и проблемских питања.",
+            "Препозна изглед спектра рендгенског зрачења.",
+            "Зна са графика да прочита минималну таласну дужину континуалног спектра.",
+            "Зна са графика да прочита вредности таласних дужина карактеристичног зрачења.",
+            "Примени Мозлијев закон за решавање рачунских задатака.",
+            "Разуме медицинске примене X-зрака.",
+            "Разуме технолошке и научне примене X-зрака."
+        ];
+
+        let knowledge = {};
+
+        function init() {
+            const container = document.getElementById('outcomes');
+            outcomes.forEach((outcome, index) => {
+                const div = document.createElement('div');
+                div.className = 'outcome-item';
+                div.id = `outcome-${index}`;
+                div.innerHTML = `
+                    <div class="outcome-text">${outcome}</div>
+                    <div class="buttons">
+                        <button class="btn btn-know" onclick="setKnowledge(${index}, true)">✓ Знам</button>
+                        <button class="btn btn-dontknow" onclick="setKnowledge(${index}, false)">✗ Не знам</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            updateStats();
+        }
+
+        function setKnowledge(index, knows) {
+            knowledge[index] = knows;
+            const item = document.getElementById(`outcome-${index}`);
+            item.className = 'outcome-item ' + (knows ? 'known' : 'unknown');
+            
+            const buttons = item.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const known = Object.values(knowledge).filter(k => k === true).length;
+            const unknown = Object.values(knowledge).filter(k => k === false).length;
+            const total = outcomes.length;
+            const answered = known + unknown;
+            const percentage = answered > 0 ? Math.round((known / total) * 100) : 0;
+
+            document.getElementById('knownCount').textContent = known;
+            document.getElementById('unknownCount').textContent = unknown;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressBar').textContent = percentage + '%';
+        }
+
+        function resetAll() {
+            knowledge = {};
+            outcomes.forEach((_, index) => {
+                const item = document.getElementById(`outcome-${index}`);
+                item.className = 'outcome-item';
+                const buttons = item.querySelectorAll('.btn');
+                buttons.forEach(btn => btn.disabled = false);
+            });
+            updateStats();
+        }
+
+        init();
+    </script>
+</body>
+</html>
